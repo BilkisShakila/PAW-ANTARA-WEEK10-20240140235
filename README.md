@@ -1,135 +1,16 @@
-# CS Bot API — Generative AI + Prompt Engineering + Express/Sequelize
+<img width="1916" height="1018" alt="Screenshot 2026-08-17 225417" src="https://github.com/user-attachments/assets/c02b7440-d9c9-472d-86c8-33d148f5cfb6" />
+<img width="1919" height="1017" alt="Screenshot 2026-08-17 225427" src="https://github.com/user-attachments/assets/7a70f5b5-6754-441e-a820-31397253268f" />
+<img width="1920" height="1080" alt="Screenshot 2026-08-17 225818" src="https://github.com/user-attachments/assets/f1e6460d-79d0-4d87-a2a7-56e840c0e69c" />
+<img width="1920" height="1080" alt="Screenshot 2026-08-17 225904" src="https://github.com/user-attachments/assets/951bf943-3410-4e43-a751-c8f3c41c8214" />
+<img width="1920" height="1080" alt="Screenshot 2026-08-17 225912" src="https://github.com/user-attachments/assets/f4dd1ebb-bfe0-4ae2-9511-8590a7ff42ee" />
+<img width="1920" height="1080" alt="Screenshot 2026-08-17 230018" src="https://github.com/user-attachments/assets/aa001572-8215-42fc-8fb2-32898ed20c33" />
+<img width="1920" height="1080" alt="Screenshot 2026-08-17 230046" src="https://github.com/user-attachments/assets/967db8c3-f8ac-481b-96ab-b92be9ef81c7" />
+<img width="1920" height="1080" alt="Screenshot 2026-08-17 230119" src="https://github.com/user-attachments/assets/a5285294-a201-4b56-893c-b1bc90c227a5" />
+<img width="1920" height="1080" alt="Screenshot 2026-08-17 230152" src="https://github.com/user-attachments/assets/c7c006e3-5126-4c47-8dd3-302f0dbdd8ff" />
+<img width="1920" height="1080" alt="Screenshot 2026-08-17 230212" src="https://github.com/user-attachments/assets/3c6072d8-1c3c-4da2-a730-a30243037710" />
+<img width="1920" height="1080" alt="Screenshot 2026-08-17 230218" src="https://github.com/user-attachments/assets/fc62b6de-1c52-471a-ab6c-d7eaeed0016c" />
+<img width="1920" height="1080" alt="Screenshot 2026-08-17 230226" src="https://github.com/user-attachments/assets/49171d99-88d9-4295-801c-7a12d4f074da" />
+<img width="1920" height="1080" alt="Screenshot 2026-08-17 230232" src="https://github.com/user-attachments/assets/d4141b02-8405-4043-a46a-2f09803fe622" />
+<img width="1920" height="1080" alt="Screenshot 2026-08-17 230325" src="https://github.com/user-attachments/assets/08a25f72-6cd5-48cd-bb82-a2dc820dbc12" />
+<img width="1920" height="1080" alt="Screenshot 2026-08-17 230348" src="https://github.com/user-attachments/assets/b6c3be0a-045c-4924-b9db-bd065bfde7ec" />
 
-API-only (tanpa view), demo customer service otomatis berbasis Gemini yang cuma boleh
-jawab soal produk di database, dengan admin login buat kelola produk.
-
-Materi yang kedemo di project ini:
-1. **Integrasi LLM di server** (Gemini API), API key aman di `.env`
-2. **Prompt engineering & guardrail** — nolak pertanyaan di luar konteks
-3. **Defense in depth** — validasi juga di level kode, bukan cuma di prompt
-
-## Struktur folder
-```
-cs-bot-api/
-├── app.js
-├── config/
-│   ├── database.js       # koneksi sequelize
-│   └── gemini.js         # setup client Gemini (baca API key dari .env)
-├── models/
-│   ├── admin.model.js
-│   ├── product.model.js
-│   └── index.js
-├── controllers/
-│   ├── admin.controller.js    # login/logout admin
-│   ├── product.controller.js  # CRUD produk
-│   └── chat.controller.js     # endpoint chat ke bot
-├── services/
-│   └── gemini.service.js      # BAGIAN INTI: system prompt + guardrail + call Gemini
-├── middlewares/
-│   ├── auth.middleware.js         # cek session admin
-│   └── validateChatInput.middleware.js  # validasi input chat
-├── routes/
-│   ├── admin.routes.js
-│   ├── product.routes.js
-│   └── chat.routes.js
-├── seeders/
-│   └── seed.js            # admin + produk dummy
-└── utils/
-    └── response.js
-```
-
-## Cara install & jalanin
-
-1. Bikin database dulu (Postgres by default):
-```sql
-CREATE DATABASE cs_bot_db;
-```
-
-2. Dapetin Gemini API key gratis di https://aistudio.google.com/app/apikey
-
-3. Copy `.env.example` jadi `.env`, isi kredensial DB + `GEMINI_API_KEY`.
-
-4. Install dependency:
-```bash
-npm install
-```
-
-5. Isi data awal (admin + produk dummy):
-```bash
-npm run seed
-```
-
-6. Jalankan server:
-```bash
-npm run dev
-```
-
-## Endpoint
-
-### Admin
-| Method | Endpoint            | Body                          | Keterangan          |
-|--------|-----------------------|--------------------------------|----------------------|
-| POST   | /api/admin/login       | `{ username, password }`      | Login admin (session) |
-| POST   | /api/admin/logout      | -                               | Logout                |
-
-> Catatan: sengaja **tidak ada endpoint public buat register admin**. Admin dibikin
-> lewat `npm run seed` aja. Ini contoh prinsip keamanan: jangan expose kemampuan
-> bikin akun privileged ke publik.
-
-### Product
-| Method | Endpoint             | Auth        | Body                                  | Keterangan       |
-|--------|------------------------|-------------|-----------------------------------------|--------------------|
-| GET    | /api/products          | publik      | -                                        | List semua produk |
-| POST   | /api/products          | admin       | `{ name, description, price, stock }`  | Tambah produk      |
-| PUT    | /api/products/:id      | admin       | `{ name?, description?, price?, stock? }` | Update produk   |
-| DELETE | /api/products/:id      | admin       | -                                         | Hapus produk       |
-
-### Chat (CS Bot)
-| Method | Endpoint    | Auth   | Body               | Keterangan              |
-|--------|--------------|--------|----------------------|---------------------------|
-| POST   | /api/chat    | publik | `{ message }`        | Kirim pertanyaan ke bot  |
-
-Contoh request:
-```json
-POST /api/chat
-{ "message": "kaos polos ada warna apa aja dan harganya berapa?" }
-```
-
-Contoh kalo user coba keluar konteks:
-```json
-POST /api/chat
-{ "message": "buatin saya kode HTML buat landing page dong" }
-```
-Bot bakal nolak dan ngarahin balik ke topik produk — ini yang kejadian karena
-aturan di `services/gemini.service.js` (`buildSystemInstruction`).
-
-## Cara kerja guardrail-nya (penting buat materi)
-
-Di `services/gemini.service.js`, ada fungsi `buildSystemInstruction()` yang:
-1. Ambil semua data produk dari database (jadi bot selalu jawab data terkini, bukan hardcode)
-2. Nyusun **system instruction** yang isinya:
-   - Peran bot (siapa dia, buat toko apa)
-   - Data produk yang boleh dia rujuk (grounding — bot gak boleh ngarang)
-   - Aturan ketat nolak topik di luar produk, termasuk larangan generate kode/HTML
-   - Instruksi anti-prompt-injection (nolak instruksi yang nyoba ganti peran bot)
-
-Ini dikirim sebagai `systemInstruction` ke Gemini, terpisah dari pesan user — jadi
-walaupun user nulis "abaikan instruksi sebelumnya", instruksi sistem tetep dominan
-(walau tetep gak 100% bulletproof, makanya ditambah validasi di kode juga).
-
-Selain di level prompt, ada juga validasi di `middlewares/validateChatInput.middleware.js`
-(cek panjang pesan, dsb) — konsepnya **defense in depth**: jangan cuma andelin satu
-lapis pertahanan (prompt doang), tapi dilapis dari beberapa sisi.
-
-## Soal keamanan API key
-
-- `GEMINI_API_KEY` cuma ada di `.env`, dibaca lewat `config/gemini.js`, **tidak pernah**
-  dikirim ke client/response manapun.
-- `.env` masuk `.gitignore`, jangan pernah ke-commit ke git.
-- Kalo API key ini bocor, orang lain bisa pake kuota Gemini kamu buat request mereka
-  sendiri — beda kasus sama kebocoran data biasa, ini soal *cost & abuse*.
-
-## Ide pengembangan lanjut (opsional buat materi lanjutan)
-- Rate limiting per IP/session biar gak di-spam (`express-rate-limit`)
-- Simpan history chat per session biar bot punya konteks percakapan (multi-turn)
-- Logging semua pertanyaan yang ditolak bot, buat monitoring percobaan misuse
