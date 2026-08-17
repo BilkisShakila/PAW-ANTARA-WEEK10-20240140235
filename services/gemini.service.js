@@ -39,6 +39,13 @@ ATURAN KETAT (WAJIB DIPATUHI, TIDAK BOLEH DILANGGAR APAPUN ALASANNYA):
  * Kirim pesan user ke Gemini, dengan system instruction yang udah di-guard.
  */
 async function askGemini(userMessage) {
+  // Fallback simulasi jika GEMINI_API_KEY tidak dikonfigurasi
+  if (!process.env.GEMINI_API_KEY || process.env.GEMINI_API_KEY.includes('isi-api-key')) {
+    const products = await Product.findAll();
+    const productList = products.map(p => `- ${p.name} (Rp${p.price.toLocaleString('id-ID')})`).join('\n');
+    return `[MOCK AI] Halo! Saya adalah customer service otomatis Toko Kita. Saat ini modul AI sedang berjalan dalam mode simulasi karena API Key belum dikonfigurasi.\n\nProduk yang terdaftar:\n${productList || 'Belum ada produk'}\n\nAda yang bisa saya bantu terkait produk di atas?`;
+  }
+
   const systemInstruction = await buildSystemInstruction();
 
   const model = genAI.getGenerativeModel({
